@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ถึงไออ้วนของเค้า ♥ - Kuromi Pixel Story</title>
+  <!-- โหลดฟอนต์ภาษาไทยอ่านง่าย สบายตา (Noto Sans Thai & Mali) และฟอนต์ Pixel (Press Start 2P) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    /* ชุดสีพาสเทลละมุนสไตล์ Kuromi Pastel */
+    :root {
+      --kuromi-ink: #4a3b5c;
+      --kuromi-charcoal: #63517a;
+      --kuromi-purple-dark: #7d619e;
+      --kuromi-purple-mid: #a78bc7;
+      --kuromi-lavender: #f4ecff;
+      --kuromi-lilac: #e7d9fb;
+      --kuromi-lavender-light: #faf6ff;
+      --kuromi-pink: #f48fb1;
+      --kuromi-pink-dark: #e57399;
+      --kuromi-pink-soft: #ffeef5;
+      --kuromi-cream: #fffdfd;
+      --kuromi-gold: #ffe07d;
+      --card-shadow: 0 18px 42px rgba(125, 97, 158, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      min-height: 100vh;
+      /* พื้นหลังสีพาสเทลไล่เฉดนุ่มๆ ไม่มีลายตาราง */
+      background-color: var(--kuromi-lavender);
+      background-image:
+        radial-gradient(circle at 18% 15%, var(--kuromi-pink-soft) 0%, transparent 52%),
+        radial-gradient(circle at 82% 85%, var(--kuromi-lilac) 0%, transparent 55%),
+        linear-gradient(165deg, #ffeef5 0%, #f4ecff 50%, #e7d9fb 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 28px;
+      color: var(--kuromi-ink);
+      overflow-x: hidden;
+      position: relative;
+      user-select: none;
+    }
+
+    /* เลเยอร์หัวใจและกะโหลกพิกเซลลอยด้านหลัง */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-item {
+      position: absolute;
+      bottom: -36px;
+      font-weight: 700;
+      opacity: 0;
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.6;
+      }
+      85% {
+        opacity: 0.5;
+      }
+      100% {
+        transform: translateY(-108vh) scale(1.15) rotate(16deg);
+        opacity: 0;
+      }
+    }
+
+    /* กล่องการ์ดหลักสไตล์ Kuromi Pastel Pixel (ไม่ใส่ transform บนการ์ดเพื่อกัน fixed context เพี้ยน) */
+    .story-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background: var(--kuromi-cream);
+      border: 3px solid var(--kuromi-ink);
+      border-radius: 30px;
+      padding: 24px 22px 24px;
+      box-shadow:
+        0 7px 0 var(--kuromi-lilac),
+        var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* แถบด้านบน: ป้ายชื่อและตัวนับหน้า */
+    .card-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+
+    .kuromi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--kuromi-pink-soft);
+      color: var(--kuromi-ink);
+      border: 2px solid var(--kuromi-pink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      box-shadow: 0 3px 0 rgba(244, 143, 177, 0.25);
+      cursor: pointer;
+    }
+
+    .kuromi-pill .pink-dot {
+      color: var(--kuromi-pink-dark);
+    }
+
+    .page-counter {
+      font-family: 'Press Start 2P', 'Noto Sans Thai', monospace;
+      background: var(--kuromi-lavender-light);
+      border: 2px solid var(--kuromi-purple-mid);
+      color: var(--kuromi-purple-dark);
+      font-size: 0.62rem;
+      line-height: 1.4;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    /* กรอบตัวละคร Kuromi Pixel Art */
+    .sprite-stage {
+      position: relative;
+      width: 158px;
+      height: 158px;
+      background: linear-gradient(180deg, #fff5fa 0%, #f4ecff 100%);
+      border: 3px solid var(--kuromi-ink);
+      border-radius: 26px;
+      padding: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 5px 0 var(--kuromi-pink),
+        inset 0 0 0 3px rgba(255, 255, 255, 0.9);
+      animation: spriteBounce 2.8s ease-in-out infinite;
+    }
+
+    @keyframes spriteBounce {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .sprite-stage canvas {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* ป้ายบอกอารมณ์เล็กๆ มุมกรอบ */
+    .mood-tag {
+      position: absolute;
+      bottom: -11px;
+      background: var(--kuromi-pink);
+      color: #ffffff;
+      border: 2px solid var(--kuromi-ink);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 0 var(--kuromi-ink);
+    }
+
+    /* พื้นที่เนื้อหาแต่ละหน้าพร้อมเอฟเฟกต์เปลี่ยนหน้า */
+    .page-content {
+      width: 100%;
+      animation: fadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .story-title {
+      font-family: 'Mali', 'Noto Sans Thai', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--kuromi-ink);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    /* กล่องข้อความหลัก */
+    .story-box {
+      width: 100%;
+      background: var(--kuromi-lavender-light);
+      border: 2px solid var(--kuromi-lilac);
+      border-radius: 20px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      text-align: left;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.95);
+    }
+
+    .story-box.centered {
+      text-align: center;
+    }
+
+    .story-box p {
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.8;
+      color: var(--kuromi-ink);
+    }
+
+    /* ไฮไลต์คำสำคัญสีชมพูคุโรมิพาสเทลและม่วงละมุน */
+    .hl-pink {
+      color: var(--kuromi-pink-dark);
+      font-weight: 700;
+      background: var(--kuromi-pink-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .hl-purple {
+      color: var(--kuromi-purple-dark);
+      font-weight: 700;
+    }
+
+    /* จุดบอกหน้า (Page Dots) */
+    .dots-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 4px;
+      background: var(--kuromi-lilac);
+      border: 1.5px solid var(--kuromi-ink);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: var(--kuromi-pink);
+    }
+
+    /* แถบปุ่มควบคุมการเปลี่ยนหน้า */
+    .nav-actions {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: 16px;
+      border: 2.5px solid var(--kuromi-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    .btn-prev {
+      background: #ffffff;
+      color: var(--kuromi-charcoal);
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 0 var(--kuromi-lilac);
+    }
+
+    .btn-prev:hover {
+      background: var(--kuromi-lavender-light);
+    }
+
+    .btn-next {
+      flex: 1;
+      min-width: 150px;
+      background: var(--kuromi-purple-mid);
+      color: #ffffff;
+      padding: 12px 22px;
+      font-size: 0.98rem;
+      box-shadow: 0 4px 0 var(--kuromi-ink);
+    }
+
+    .btn-next:hover {
+      background: var(--kuromi-purple-dark);
+      transform: translateY(-2px);
+    }
+
+    /* ปุ่มพิเศษหน้าสุดท้าย: จัดให้อยู่ใกล้กันเป็นคู่ตัดสินใจที่ชัดเจน */
+    .final-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .final-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .final-sub-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-accept {
+      position: relative;
+      z-index: 25;
+      background: var(--kuromi-pink);
+      color: #ffffff;
+      padding: 13px 22px;
+      font-size: 1rem;
+      box-shadow: 0 5px 0 var(--kuromi-ink);
+      transform-origin: center center;
+    }
+
+    .btn-accept:hover {
+      background: var(--kuromi-pink-dark);
+    }
+
+    /* ปุ่มขอคิดก่อน: ค่าเริ่มต้นอยู่ข้างๆ ปุ่มให้โอกาส แล้วค่อยกระโดดหนี */
+    .btn-think {
+      background: var(--kuromi-lavender);
+      color: var(--kuromi-ink);
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 0 var(--kuromi-purple-mid);
+      z-index: 40;
+      white-space: nowrap;
+    }
+
+    .btn-think.escaping {
+      position: fixed;
+      margin: 0;
+      transition: left 0.2s cubic-bezier(0.22, 1, 0.36, 1), top 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+    }
+
+    .btn-think:hover {
+      background: var(--kuromi-lilac);
+    }
+
+    /* ลูกเล่นข้อความลอย (Floating Toast / Speech Bubble) เมื่อปุ่มขอคิดก่อนหนี */
+    .floating-nudge-bubble {
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+      max-width: 260px;
+      background: #ffffff;
+      color: var(--kuromi-pink-dark);
+      border: 2.5px solid var(--kuromi-ink);
+      border-radius: 18px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 4px 0 var(--kuromi-pink), 0 10px 22px rgba(74, 59, 92, 0.16);
+      animation: nudgeFloatPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .floating-nudge-bubble::after {
+      content: '♥';
+      display: inline-block;
+      margin-left: 5px;
+      color: var(--kuromi-pink);
+    }
+
+    @keyframes nudgeFloatPop {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.85) rotate(-2deg);
+      }
+      14% {
+        opacity: 1;
+        transform: translateY(0px) scale(1.03) rotate(1deg);
+      }
+      24% {
+        transform: translateY(-2px) scale(1) rotate(0deg);
+      }
+      78% {
+        opacity: 1;
+        transform: translateY(-18px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-34px) scale(0.94);
+      }
+    }
+
+    /* ปุ่มเปิด-ปิดเพลงพื้นหลังมุมขวาบน */
+    .music-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: #ffffff;
+      color: var(--kuromi-ink);
+      border: 2px solid var(--kuromi-purple-mid);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--kuromi-lilac);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .music-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .music-toggle.playing {
+      background: var(--kuromi-pink-soft);
+      border-color: var(--kuromi-pink);
+      color: var(--kuromi-pink-dark);
+    }
+
+    .header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swipe-hint {
+      margin-top: 14px;
+      font-size: 0.74rem;
+      color: var(--kuromi-purple-mid);
+      font-weight: 500;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ป๊อปอัปลับสำหรับเช็กจำนวนรอบที่เข้ามาอ่าน (เปิดโดยแตะป้ายชื่อ 5 ครั้ง) */
+    .secret-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 59, 92, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .secret-modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--kuromi-cream);
+      border: 3px solid var(--kuromi-ink);
+      border-radius: 26px;
+      padding: 22px 20px;
+      box-shadow: 0 7px 0 var(--kuromi-lilac), var(--card-shadow);
+      text-align: center;
+    }
+
+    .secret-modal h2 {
+      font-family: 'Mali', 'Noto Sans Thai', sans-serif;
+      font-size: 1.15rem;
+      color: var(--kuromi-ink);
+      margin-bottom: 6px;
+    }
+
+    .secret-sub {
+      font-size: 0.78rem;
+      color: var(--kuromi-charcoal);
+      margin-bottom: 14px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--kuromi-lavender-light);
+      border: 2px solid var(--kuromi-lilac);
+      border-radius: 16px;
+      padding: 12px 8px;
+    }
+
+    .stat-num {
+      font-family: 'Press Start 2P', 'Noto Sans Thai', monospace;
+      font-size: 1.1rem;
+      color: var(--kuromi-pink-dark);
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--kuromi-ink);
+    }
+
+    .secret-tip {
+      background: var(--kuromi-pink-soft);
+      border: 1.5px dashed var(--kuromi-pink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      line-height: 1.55;
+      color: var(--kuromi-ink);
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .secret-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn-secret-close {
+      background: var(--kuromi-purple-mid);
+      color: #ffffff;
+      padding: 9px 18px;
+      font-size: 0.85rem;
+      box-shadow: 0 3px 0 var(--kuromi-ink);
+    }
+
+    .btn-secret-reset {
+      background: #ffffff;
+      color: var(--kuromi-charcoal);
+      padding: 9px 14px;
+      font-size: 0.8rem;
+      box-shadow: 0 3px 0 var(--kuromi-lilac);
+    }
+
+    @media (max-width: 400px) {
+      .story-card {
+        padding: 20px 16px 20px;
+        border-radius: 26px;
+      }
+
+      .sprite-stage {
+        width: 140px;
+        height: 140px;
+      }
+
+      .story-title {
+        font-size: 1.22rem;
+      }
+
+      .story-box p {
+        font-size: 0.9rem;
+        line-height: 1.72;
+      }
+
+      .btn-accept {
+        padding: 12px 18px;
+        font-size: 0.95rem;
+      }
+
+      .btn-think {
+        padding: 11px 14px;
+        font-size: 0.84rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- เลเยอร์หัวใจและกะโหลกพิกเซลลอยด้านหลัง -->
+  <div class="ambient-layer" id="ambientLayer" aria-hidden="true"></div>
+
+  <!-- การ์ดหลัก -->
+  <main class="story-card" id="storyCard">
+    <!-- ส่วนหัวการ์ด -->
+    <div class="card-header">
+      <div class="kuromi-pill" id="secretTrigger" title="ถึงไออ้วนของเค้า">
+        <span class="pink-dot">☠</span>
+        <span id="pillLabel">ถึงไออ้วนของเค้า ♥</span>
+      </div>
+      <div class="header-right">
+        <!-- ตั้งค่าเปิดเพลงเป็นค่าเริ่มต้น (🎵 เพลง + class playing) -->
+        <button class="music-toggle playing" id="musicToggleBtn" type="button" title="เปิด/ปิดเพลง">🎵 เพลง</button>
+        <div class="page-counter" id="pageCounter">1/8</div>
+      </div>
+    </div>
+
+    <!-- กรอบตัวละคร Kuromi Pixel Art -->
+    <div class="sprite-stage">
+      <canvas id="kuromiCanvas" width="36" height="36" aria-label="Kuromi Pixel Art"></canvas>
+      <span class="mood-tag" id="moodTag">ตั้งใจเขียนให้เธอ ♥</span>
+    </div>
+
+    <!-- เนื้อหาของแต่ละหน้า (อัปเดตผ่าน JS) -->
+    <div class="page-content" id="pageContent">
+      <h1 class="story-title" id="storyTitle">มีเรื่องอยากบอกไออ้วน</h1>
+      <div class="story-box centered" id="storyBox">
+        <p id="storyText"></p>
+      </div>
+    </div>
+
+    <!-- จุดบอกตำแหน่งหน้า -->
+    <div class="dots-bar" id="dotsBar" aria-label="ตัวเลือกหน้า"></div>
+
+    <!-- ปุ่มเปลี่ยนหน้า (หน้า 1 - 7) -->
+    <div class="nav-actions" id="standardNav">
+      <button class="btn btn-prev" id="prevBtn" type="button">← ย้อนกลับ</button>
+      <button class="btn btn-next" id="nextBtn" type="button">อ่านต่อ ♥</button>
+    </div>
+
+    <!-- ปุ่มพิเศษสำหรับหน้า 8 (หน้าขอโอกาส: ปุ่มให้โอกาสกับปุ่มขอคิดก่อนอยู่คู่กันชัดเจน) -->
+    <div class="final-actions hidden" id="finalNav">
+      <div class="final-top-row" id="finalDecisionRow">
+        <button class="btn btn-accept" id="acceptBtn" type="button">♥ ให้โอกาสเค้านะ</button>
+        <button class="btn btn-think" id="thinkBtn" type="button">ขอคิดก่อน</button>
+      </div>
+      <div class="final-sub-row">
+        <button class="btn btn-prev" id="finalPrevBtn" type="button">← ย้อนกลับ</button>
+      </div>
+    </div>
+
+    <!-- ปุ่มสำหรับหน้าฉลองหลังกดตกลง -->
+    <div class="nav-actions hidden" id="acceptedNav">
+      <button class="btn btn-next" id="rereadBtn" type="button">กลับไปอ่านข้อความอีกครั้ง ♥</button>
+    </div>
+
+    <div class="swipe-hint" id="swipeHint">กดปุ่มหรือปัดซ้าย-ขวาเพื่ออ่านทีละหน้าได้เลยนะ</div>
+  </main>
+
+  <!-- หน้าต่างสถิติลับสำหรับเจ้าของเว็บ (เปิดโดยแตะป้ายชื่อ "ถึงไออ้วนของเค้า ♥" 5 ครั้ง) -->
+  <div class="secret-modal-backdrop hidden" id="secretModal" role="dialog" aria-modal="true" aria-labelledby="secretTitle">
+    <div class="secret-modal">
+      <h2 id="secretTitle">📊 สถิติการเข้ามาอ่านของไออ้วน</h2>
+      <p class="secret-sub" id="syncStatusText">กำลังซิงค์ข้อมูลออนไลน์...</p>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="viewCountDisplay">-</div>
+          <div class="stat-label">รอบที่เปิดอ่าน</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="acceptCountDisplay">-</div>
+          <div class="stat-label">ครั้งที่กดให้โอกาส</div>
+        </div>
+      </div>
+
+      <div class="secret-tip">
+        <strong>💡 วิธีตั้งค่าแจ้งเตือน & เพลงพื้นหลัง:</strong><br>
+        • <strong>แจ้งเตือนตอนตอบตกลง:</strong> ใส่ลิงก์ Webhook (Discord / ntfy.sh / Make) ในตัวแปร <code>NOTIFY_WEBHOOK_URL</code> ในโค้ด จะเด้งแจ้งเตือนทันทีที่แฟนกด <strong>"♥ ให้โอกาสเค้านะ"</strong><br>
+        • <strong>เพลงพื้นหลัง (Yorushika 3:00 - 4:16):</strong> นำไฟล์เพลงมาวางโฟลเดอร์เดียวกับไฟล์นี้แล้วตั้งชื่อว่า <code>yorushika.mp3</code> ระบบจะเล่นวนเฉพาะช่วงวินาทีที่ 180 - 256 (3:00 - 4:16) ให้อัตโนมัติ
+      </div>
+
+      <div class="secret-actions">
+        <button class="btn btn-secret-reset" id="ignoreMyViewBtn" type="button">หักรอบของเค้า (-1)</button>
+        <button class="btn btn-secret-close" id="closeSecretBtn" type="button">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- เครื่องเล่นเพลงพื้นหลัง (กำหนดไฟล์เพลงเองได้ใน JS ด้านล่าง) -->
+  <audio id="bgMusicPlayer" loop preload="auto" autoplay></audio>
+
+  <script>
+    // =========================================================================
+    // [ตั้งค่าเองได้ตรงนี้] เพลงพื้นหลัง & การแจ้งเตือนเมื่อแฟนกดตอบตกลง
+    // =========================================================================
+    // 1. ตั้งชื่อไฟล์เพลง Yorushika ที่วางไว้โฟลเดอร์เดียวกับไฟล์ HTML นี้ (เช่น 'yorushika.mp3')
+    const CUSTOM_MUSIC_URL = 'yorushika.mp3';
+
+    // กำหนดช่วงเวลาท่อนเพลงที่ต้องการให้เล่นวนซ้ำ (หน่วยเป็นวินาที)
+    // 3:00 = (3 * 60) + 0 = 180 วินาที
+    // 4:16 = (4 * 60) + 16 = 256 วินาที
+    const MUSIC_LOOP_START = 180;
+    const MUSIC_LOOP_END = 256;
+
+    // 2. ใส่ลิงก์แจ้งเตือนเมื่อแฟนกดปุ่ม "♥ ให้โอกาสเค้านะ" (รองรับทั้ง ntfy.sh และ Discord Webhook)
+    const NOTIFY_WEBHOOK_URL = '';
+
+    // =========================================================================
+    // 1. ข้อมูล Sprite Pixel Art ของ Kuromi โทนพาสเทล 4 อารมณ์ (36x36 พิกเซล)
+    // =========================================================================
+    const palette = {
+      'K': '#4a3b5c',
+      'D': '#6c5b80',
+      'P': '#f48fb1',
+      'W': '#fffdfd',
+      'Y': '#ffe07d',
+      'L': '#c7ace8',
+      'B': '#8fd3ff',
+      'H': '#e57399'
+    };
+
+    // ท่าที่ 1: หน้าอ้อนน่ารัก (ปกติ)
+    const gridCute = [
+      "....................................",
+      ".KK..............................KK.",
+      "KPPK............................KPPK",
+      "KDDDK..........................KDDDK",
+      ".KDDDK........................KDDDK.",
+      ".KDDDDK......................KDDDDK.",
+      "..KDDDDK......KKKKKKKK......KDDDDK..",
+      "..KDDDDDKKKKKKDDDDDDDDKKKKKKDDDDDK..",
+      "...KDDDDDDDDDDDDDDDDDDDDDDDDDDDDK...",
+      "...KDDDDDDDDDDDDPPPPDDDDDDDDDDDDK...",
+      "..KDDDDDDDDDDDDPPPPPPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDPKPPKPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDPPPPPPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDDPKKPDDDDDDDDDDDDDK..",
+      "..KDDDDDDDDKKKKKDDDDKKKKKDDDDDDDDK..",
+      "..KDDDDDDKKWWWWWKDDKWWWWWKKDDDDDDK..",
+      "..KDDDDDKWWWWWWWWKKWWWWWWWWKDDDDDK..",
+      "...KDDDKWWWWWWWWWWWWWWWWWWWWKDDDK...",
+      "....KDDKWWWWKWWWWWWWWWWKWWWWKDDK....",
+      "....KDDKWWWKKKWWWWWWWWKKKWWWKDDK....",
+      ".....KDKWWWKKKWWWWWWWWKKKWWWKDK.....",
+      ".....KDKWWWKKKWWWWWWWWKKKWWWKDK.....",
+      "......KKWWPPWWWWPPWWWWPPWWKK......",
+      ".......KWWPPWWWWWWWWWWWWPPWWK.......",
+      "........KWWWWWWKWWWWKWWWWWWK........",
+      "........KKWWWWWWKKKKWWWWWWKK........",
+      ".......KDDKKKKKKDDDDKKKKKKDDK.......",
+      "......KDPDKKKKDDDDDDDDKKKKDPDK......",
+      ".......KK.KWWWWWWWWWWWWWWK.KK...KK..",
+      "..........KWWWWWWWWWWPPWWK.....KDDK.",
+      "..........KWWWWWWWWWWPPWWKKKKKKDDDK.",
+      "..........KWWWWWWWWWWWWWWKDDDDDDDK..",
+      "...........KWWWWWWWWWWWWK.KKKKKKK...",
+      "...........KWWWWKKKKWWWWK...........",
+      "............KKKK....KKKK............",
+      "...................................."
+    ];
+
+    // ท่าที่ 2: หน้าเสียใจ / น้ำตาคลอสำนึกผิด
+    const gridSad = [
+      "....................................",
+      ".KK..............................KK.",
+      "KPPK............................KPPK",
+      "KDDDK..........................KDDDK",
+      ".KDDDK........................KDDDK.",
+      ".KDDDDK......................KDDDDK.",
+      "..KDDDDK......KKKKKKKK......KDDDDK..",
+      "..KDDDDDKKKKKKDDDDDDDDKKKKKKDDDDDK..",
+      "...KDDDDDDDDDDDDDDDDDDDDDDDDDDDDK...",
+      "...KDDDDDDDDDDDDPPPPDDDDDDDDDDDDK...",
+      "..KDDDDDDDDDDDDPPPPPPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDPKPPKPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDPPPPPPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDDPKKPDDDDDDDDDDDDDK..",
+      "..KDDDDDDDDKKKKKDDDDKKKKKDDDDDDDDK..",
+      "..KDDDDDDKKWWWWWKDDKWWWWWKKDDDDDDK..",
+      "..KDDDDDKWWWWWWWWKKWWWWWWWWKDDDDDK..",
+      "...KDDDKWWWWWWWWWWWWWWWWWWWWKDDDK...",
+      "....KDDKWWWKWWWWWWWWWWWWKWWWKDDK....",
+      "....KDDKWWKKKWWWWWWWWWWKKKWWKDDK....",
+      ".....KDKWWKKKWWWWWWWWWWKKKWWKDK.....",
+      ".....KDKWWBWWWWWWWWWWWWWWBWWKDK.....",
+      "......KKWWBPPWWWWWWWWWWPPBWWKK......",
+      ".......KWWBPPWWWWKKKKWWWWBWWK.......",
+      "........KWWWWWWWKWWWWKWWWWWK........",
+      "........KKWWWWWWWWWWWWWWWWKK........",
+      ".......KDDKKKKKKDDDDKKKKKKDDK.......",
+      "......KDPDKKKKDDDDDDDDKKKKDPDK......",
+      ".......KK.KWWWWWWWWWWWWWWK.KK...KK..",
+      "..........KWWWWWWWWWWPPWWK.....KDDK.",
+      "..........KWWWWWWWWWWPPWWKKKKKKDDDK.",
+      "..........KWWWWWWWWWWWWWWKDDDDDDDK..",
+      "...........KWWWWWWWWWWWWK.KKKKKKK...",
+      "...........KWWWWKKKKWWWWK...........",
+      "............KKKK....KKKK............",
+      "...................................."
+    ];
+
+    // ท่าที่ 3: หน้าจริงจังตั้งใจสัญญา (มีหัวใจดวงเล็กด้านบน)
+    const gridPromise = [
+      "................HH.HH...............",
+      ".KK............HHHHHHH............KK",
+      "KPPK............HHHHH............KPPK",
+      "KDDDK............HHH............KDDDK",
+      ".KDDDK............H............KDDDK.",
+      ".KDDDDK......................KDDDDK.",
+      "..KDDDDK......KKKKKKKK......KDDDDK..",
+      "..KDDDDDKKKKKKDDDDDDDDKKKKKKDDDDDK..",
+      "...KDDDDDDDDDDDDDDDDDDDDDDDDDDDDK...",
+      "...KDDDDDDDDDDDDPPPPDDDDDDDDDDDDK...",
+      "..KDDDDDDDDDDDDPPPPPPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDPKPPKPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDPPPPPPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDDPKKPDDDDDDDDDDDDDK..",
+      "..KDDDDDDDDKKKKKDDDDKKKKKDDDDDDDDK..",
+      "..KDDDDDDKKWWWWWKDDKWWWWWKKDDDDDDK..",
+      "..KDDDDDKWWWWWWWWKKWWWWWWWWKDDDDDK..",
+      "...KDDDKWWWWWWWWWWWWWWWWWWWWKDDDK...",
+      "....KDDKWWWKWWWWWWWWWWWWKWWWKDDK....",
+      "....KDDKWWWKKKWWWWWWWWKKKWWWKDDK....",
+      ".....KDKWWWKKKWWWWWWWWKKKWWWKDK.....",
+      ".....KDKWWWKKKWWWWWWWWKKKWWWKDK.....",
+      "......KKWWPPWWWWPPWWWWPPWWKK......",
+      ".......KWWPPWWWWWWWWWWWWPPWWK.......",
+      "........KWWWWWWWKWWWWKWWWWWK........",
+      "........KKWWWWWWWKKKKWWWWWWKK.......",
+      ".......KDDKKKKKKDDDDKKKKKKDDK.......",
+      "......KDPDKKKKDDDDDDDDKKKKDPDK......",
+      ".......KK.KWWWWWWWWWWWWWWK.KK...KK..",
+      "..........KWWWWWWWWWWPPWWK.....KDDK.",
+      "..........KWWWWWWWWWWPPWWKKKKKKDDDK.",
+      "..........KWWWWWWWWWWWWWWKDDDDDDDK..",
+      "...........KWWWWWWWWWWWWK.KKKKKKK...",
+      "...........KWWWWKKKKWWWWK...........",
+      "............KKKK....KKKK............",
+      "...................................."
+    ];
+
+    // ท่าที่ 4: หน้ายิ้มตาหยีดีใจสุดๆ
+    const gridHappy = [
+      "...............HH..HH...............",
+      ".KK...........HHHHHHHH...........KK.",
+      "KPPK..........HHHHHHHH..........KPPK",
+      "KDDDK..........HHHHHH..........KDDDK",
+      ".KDDDK..........HHHH..........KDDDK.",
+      ".KDDDDK..........HH..........KDDDDK.",
+      "..KDDDDK......KKKKKKKK......KDDDDK..",
+      "..KDDDDDKKKKKKDDDDDDDDKKKKKKDDDDDK..",
+      "...KDDDDDDDDDDDDDDDDDDDDDDDDDDDDK...",
+      "...KDDDDDDDDDDDDPPPPDDDDDDDDDDDDK...",
+      "..KDDDDDDDDDDDDPPPPPPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDPKPPKPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDPPPPPPDDDDDDDDDDDDK..",
+      "..KDDDDDDDDDDDDDPKKPDDDDDDDDDDDDDK..",
+      "..KDDDDDDDDKKKKKDDDDKKKKKDDDDDDDDK..",
+      "..KDDDDDDKKWWWWWKDDKWWWWWKKDDDDDDK..",
+      "..KDDDDDKWWWWWWWWKKWWWWWWWWKDDDDDK..",
+      "...KDDDKWWWWWWWWWWWWWWWWWWWWKDDDK...",
+      "....KDDKWWWWKKWWWWWWWWKKWWWWKDDK....",
+      "....KDDKWWWKWWKWWWWWWKWWKWWWKDDK....",
+      ".....KDKWWWWWWWWWWWWWWWWWWWWKDK.....",
+      ".....KDKWWPPWWWWPPPPWWWWPPWWKDK.....",
+      "......KKWWPPWWWWPPPPWWWWPPWWKK......",
+      ".......KWWWWWWWWKKKKWWWWWWWWK.......",
+      "........KWWWWWWWWWWWWWWWWWWK........",
+      "........KKWWWWWWWWWWWWWWWWKK........",
+      ".......KDDKKKKKKDDDDKKKKKKDDK.......",
+      "......KDPDKKKKDDDDDDDDKKKKDPDK......",
+      ".......KK.KWWWWWWWWWWWWWWK.KK...KK..",
+      "..........KWWWWWWWWWWPPWWK.....KDDK.",
+      "..........KWWWWWWWWWWPPWWKKKKKKDDDK.",
+      "..........KWWWWWWWWWWWWWWKDDDDDDDK..",
+      "...........KWWWWWWWWWWWWK.KKKKKKK...",
+      "...........KWWWWKKKKWWWWK...........",
+      "............KKKK....KKKK............",
+      "...................................."
+    ];
+
+    // ประกายวิ้งสีเหลืองและม่วงรอบตัว Kuromi
+    const sparklesGold = [
+      [5, 4], [4, 5], [5, 5], [6, 5], [5, 6],
+      [30, 3], [29, 4], [30, 4], [31, 4], [30, 5],
+      [4, 24], [3, 25], [4, 25], [5, 25], [4, 26]
+    ];
+
+    const sparklesPurple = [
+      [32, 8], [31, 9], [32, 9], [33, 9], [32, 10],
+      [2, 14], [1, 15], [2, 15], [3, 15], [2, 16]
+    ];
+
+    function drawKuromi(grid) {
+      const canvas = document.getElementById('kuromiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 36, 36);
+
+      ctx.fillStyle = palette.Y;
+      sparklesGold.forEach(([x, y]) => ctx.fillRect(x, y, 1, 1));
+
+      ctx.fillStyle = palette.L;
+      sparklesPurple.forEach(([x, y]) => ctx.fillRect(x, y, 1, 1));
+
+      for (let y = 0; y < grid.length; y++) {
+        const row = grid[y];
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (palette[ch]) {
+            ctx.fillStyle = palette[ch];
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 2. เนื้อหาทั้งหมดแบ่งเป็น 8 หน้า
+    // =========================================================================
+    const storyPages = [
+      {
+        mood: "ตั้งใจเขียนให้เธอ ♥",
+        grid: gridCute,
+        title: "มีเรื่องอยากบอกไออ้วน",
+        centered: true,
+        html: `ลองกดอ่านดูทีละหน้านะ<br>เค้าตั้งใจเขียนให้เธอจริงๆ ♥`
+      },
+      {
+        mood: "คนใจดีของเค้า",
+        grid: gridCute,
+        title: "เค้าไม่รู้ว่าทำไมเธอใจดีขนาดนี้",
+        centered: false,
+        html: `เธอใจดี ใจเย็นมากๆ พอเป็นเรื่องความสัมพันธ์ <span class="hl-pink">ตั้งแต่คุยกับเธอเค้ารู้สึกว่าเค้าอยากเป็นคนที่ดีขึ้น อยากใช้ชีวิตด้วย</span> เป็นผู้หญิงคนเดียวที่เค้าตั้งใจรัก อยากมีอนาคตด้วย คนอะไรใจดีกับเค้าจัง ปกติเค้าใช้ชีวิตไปวันๆ ไม่มีเป้าหมายอะไรเลย แต่พอมีเธอ เค้ารู้สึกว่า<span class="hl-purple">อยากดูแล อยากใช้ชีวิตด้วย</span>`
+      },
+      {
+        mood: "ทำไมไม่รักษาไว้ดีๆ",
+        grid: gridSad,
+        title: "ความน่ารักที่เค้าเคยมองข้าม",
+        centered: false,
+        html: `เธอขี้อ้อน ชอบบอกรัก ตอนแรกเค้าก็ไม่ชินหรอก เพราะบอกรักไม่เก่ง แต่เธอก็ทำให้ตลอด จนเค้ารู้สึกว่าอยากบอกให้ทำให้ได้บ้าง แปลกจังนะ ผู้หญิงที่นิสัยดีขนาดนี้ <span class="hl-pink">ทำไมเค้าไม่รักษาไว้ดีๆ</span>`
+      },
+      {
+        mood: "ต่อให้ชาติไหนก็รักเธอ",
+        grid: gridSad,
+        title: "คนเดียวที่ทำให้เค้าร้องไห้ได้",
+        centered: false,
+        html: `<span class="hl-pink">ผู้หญิงคนเดียวในชีวิตที่ทำเค้าร้องไห้ได้พอเธอหายไป</span> อือ งั้นขออยู่ชดใช้สิ่งที่ตัวเองทำมันอย่างงี้แหละ แต่ว่าขอยืนยันคำเดิม ที่ว่า<span class="hl-purple"> ต่อให้จะชาติไหน ถ้าเรามีโอกาสได้เจอกันอีก เค้าก็คงจะตกหลุมรักเธอเหมือนเดิมอยู่ดี</span>`
+      },
+      {
+        mood: "สัญญาจากใจเค้า",
+        grid: gridPromise,
+        title: "ถ้ามีโอกาสอีกสักครั้ง",
+        centered: false,
+        html: `ถ้ามีโอกาสอีกสักครั้ง เค้าจะทำมันให้ดี <span class="hl-pink">จะอวดเธอให้ทุกคนดูเลย ว่าคนนี้แฟนเค้า</span> จะแท็กหน้าไอจี หน้า tiktok จะบอกที่บ้าน (จิงๆตอนนี้ก็บอกไปแล่ว) ออกไปไหนก็จะเอาไปด้วย <span class="hl-purple">รหัสไอจีก็จะให้ถ้าไม่สบายใจ</span>`
+      },
+      {
+        mood: "เป็นห่วงเธอมากจริงๆ",
+        grid: gridSad,
+        title: "ขอโทษที่แสดงออกไม่เก่ง",
+        centered: false,
+        html: `<span class="hl-pink">เค้าห่วงเธอมากจริงๆ</span> ตอนที่เธอบอกว่าทำร้ายตัวเอง แต่ขอโทษที่แสดงออกไม่เก่งนะ เค้านี่ ทุกเรื่องเลย แสดงออกไม่เก่งสักอย่าง แย่จัง แต่เค้าอะห่วงมากจริงจริงนะ แต่เค้าไม่รู้ต้องพูดยังไง TT เค้าตกหลุมรักเธอในวันที่เค้าไม่คิดจะมีใครด้วยซ้ำ <span class="hl-purple">เค้าทิ้งทุกคนในชีวิตเพื่อเธอก็ได้</span>`
+      },
+      {
+        mood: "อนาคตที่เคยมีเธอ",
+        grid: gridSad,
+        title: "อนาคตที่เคยวาดไว้",
+        centered: false,
+        html: `พอเธอไม่อยู่แล้ว เป้าหมายในชีวิตเค้ามันโล่งไปหมด <span class="hl-purple">อนาคตที่วาดไว้ แต่ไม่เคยได้เล่าให้ฟัง เค้าทำพังหมด</span> โทษตัวเองทุกวัน ทำไมถึงไม่รักษา<span class="hl-pink">ผู้หญิงที่คิดอยากจะแต่งงานมีอนาคตด้วย</span>ให้ดีๆ นะ`
+      },
+      {
+        mood: "ขอโอกาสอีกครั้งนะ ♥",
+        grid: gridPromise,
+        title: "ถ้าเธอให้โอกาสเค้าจริงๆ",
+        centered: false,
+        isFinal: true,
+        html: `ถ้าเธอให้โอกาสเค้าจริงๆ <span class="hl-pink">ต่อจากนี้เวลาทะเลาะกัน เค้าจะไม่ปล่อยเธอไปไหน เราจะกอดกันเองได้มั้ย</span> เค้าจะให้ความรู้สึกของเธอ มากกว่าเหตุผลเสมอ ขอโทษที่ก่อนหน้านี้คิดไม่ได้ เค้าโทษตัวเองทุกวัน เพราะงั้นตอนที่ความสัมพันธ์มันแย่ <span class="hl-purple">จากนี้ เรามากอดกันเองนะ จะไม่ให้ไปไหนแล้ว</span>`
+      }
+    ];
+
+    // =========================================================================
+    // 3. ระบบนับจำนวนรอบที่เข้ามาอ่าน (Online CounterAPI + LocalStorage Fallback)
+    // =========================================================================
+    const COUNTER_NS = 'kuromi-story-for-my-chubby-2026';
+    const VIEW_KEY = 'page-opens-v2';
+    const ACCEPT_KEY = 'accepted-clicks-v2';
+    const LOCAL_VIEW_STORAGE = 'kuromi_local_views_v2';
+    const LOCAL_ACCEPT_STORAGE = 'kuromi_local_accepts_v2';
+    const SESSION_COUNTED_FLAG = 'kuromi_session_counted_v2';
+
+    let totalViews = 0;
+    let totalAccepts = 0;
+    let isOnlineSynced = false;
+
+    async function trackAndFetchStats() {
+      const syncStatusText = document.getElementById('syncStatusText');
+      let alreadyCountedThisTab = false;
+      try {
+        alreadyCountedThisTab = sessionStorage.getItem(SESSION_COUNTED_FLAG) === '1';
+      } catch (e) {
+        alreadyCountedThisTab = false;
+      }
+
+      try {
+        let localViews = parseInt(localStorage.getItem(LOCAL_VIEW_STORAGE) || '0', 10);
+        if (!alreadyCountedThisTab) {
+          localViews += 1;
+          localStorage.setItem(LOCAL_VIEW_STORAGE, String(localViews));
+          sessionStorage.setItem(SESSION_COUNTED_FLAG, '1');
+        }
+        totalViews = localViews;
+        totalAccepts = parseInt(localStorage.getItem(LOCAL_ACCEPT_STORAGE) || '0', 10);
+      } catch (e) {
+        totalViews = 1;
+      }
+
+      try {
+        const viewEndpoint = alreadyCountedThisTab
+          ? `https://api.counterapi.dev/v1/${COUNTER_NS}/${VIEW_KEY}`
+          : `https://api.counterapi.dev/v1/${COUNTER_NS}/${VIEW_KEY}/up`;
+
+        const [viewRes, acceptRes] = await Promise.all([
+          fetch(viewEndpoint),
+          fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/${ACCEPT_KEY}`)
+        ]);
+
+        if (viewRes.ok) {
+          const viewData = await viewRes.json();
+          if (typeof viewData.count === 'number') {
+            totalViews = viewData.count;
+            isOnlineSynced = true;
+          }
+        }
+        if (acceptRes.ok) {
+          const acceptData = await acceptRes.json();
+          if (typeof acceptData.count === 'number') {
+            totalAccepts = acceptData.count;
+          }
+        }
+      } catch (err) {
+        isOnlineSynced = false;
+      }
+
+      if (syncStatusText) {
+        syncStatusText.textContent = isOnlineSynced
+          ? 'ซิงค์ยอดเปิดอ่านออนไลน์เรียบร้อย ✓'
+          : 'โหมดออฟไลน์ (นับจากเบราว์เซอร์เครื่องนี้)';
+      }
+      updateSecretModalUI();
+    }
+
+    async function recordAcceptClick() {
+      totalAccepts += 1;
+      try {
+        localStorage.setItem(LOCAL_ACCEPT_STORAGE, String(totalAccepts));
+      } catch (e) {}
+      updateSecretModalUI();
+
+      try {
+        const res = await fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/${ACCEPT_KEY}/up`);
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.count === 'number') {
+            totalAccepts = data.count;
+            updateSecretModalUI();
+          }
+        }
+      } catch (err) {}
+
+      if (NOTIFY_WEBHOOK_URL && NOTIFY_WEBHOOK_URL.trim() !== '') {
+        const alertText = `💖 ไออ้วนกดปุ่ม "♥ ให้โอกาสเค้านะ" แล้วนะ! (เวลา: ${new Date().toLocaleString('th-TH')})`;
+        try {
+          if (NOTIFY_WEBHOOK_URL.includes('discord.com/api/webhooks')) {
+            await fetch(NOTIFY_WEBHOOK_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ content: alertText })
+            });
+          } else {
+            await fetch(NOTIFY_WEBHOOK_URL, {
+              method: 'POST',
+              headers: { 'Title': 'Kuromi Story Alert!' },
+              body: alertText
+            });
+          }
+        } catch (notifyErr) {}
+      }
+    }
+
+    // =========================================================================
+    // 4. ระบบเพลงพื้นหลัง (เปิดไว้เป็นค่าเริ่มต้น + วนท่อนเฉพาะช่วงที่กำหนด)
+    // =========================================================================
+    const bgMusicPlayer = document.getElementById('bgMusicPlayer');
+    const musicToggleBtn = document.getElementById('musicToggleBtn');
+    let isMusicEnabled = true;
+    let musicBoxTimer = null;
+    let audioCtx = null;
+
+    if (CUSTOM_MUSIC_URL && CUSTOM_MUSIC_URL.trim() !== '') {
+      bgMusicPlayer.src = CUSTOM_MUSIC_URL.trim();
+      bgMusicPlayer.volume = 0.55;
+
+      // เมื่อโหลดข้อมูลความยาวเพลงเสร็จ ให้ข้ามไปยังวินาทีเริ่มต้น (3:00) ทันที
+      bgMusicPlayer.addEventListener('loadedmetadata', () => {
+        if (MUSIC_LOOP_START > 0 && MUSIC_LOOP_START < bgMusicPlayer.duration) {
+          bgMusicPlayer.currentTime = MUSIC_LOOP_START;
+        }
+      });
+
+      // ป้องกันกรณีเริ่มเล่นแล้วตำแหน่งเวลายังอยู่ก่อนจุดเริ่มต้น
+      bgMusicPlayer.addEventListener('play', () => {
+        if (
+          bgMusicPlayer.readyState >= 1 &&
+          MUSIC_LOOP_START > 0 &&
+          MUSIC_LOOP_START < bgMusicPlayer.duration &&
+          bgMusicPlayer.currentTime < MUSIC_LOOP_START - 0.5
+        ) {
+          bgMusicPlayer.currentTime = MUSIC_LOOP_START;
+        }
+      });
+
+      // ตรวจสอบเวลาเล่นต่อเนื่อง: เมื่อถึง 4:16 (256 วินาที) ให้วนกลับไป 3:00 (180 วินาที)
+      bgMusicPlayer.addEventListener('timeupdate', () => {
+        if (
+          MUSIC_LOOP_END !== null &&
+          bgMusicPlayer.currentTime >= MUSIC_LOOP_END
+        ) {
+          bgMusicPlayer.currentTime = MUSIC_LOOP_START;
+          if (isMusicEnabled && bgMusicPlayer.paused) {
+            bgMusicPlayer.play().catch(() => {});
+          }
+        }
+      });
+
+      // กรณีไม่พบไฟล์เพลง yorushika.mp3 ให้สลับไปใช้เสียงกล่องดนตรีสำรองอัตโนมัติ
+      bgMusicPlayer.addEventListener('error', () => {
+        if (isMusicEnabled) {
+          startMusicBoxFallback();
+        }
+      });
+    }
+
+    // ทำนองกล่องดนตรีพาสเทล (เล่นอัตโนมัติหากยังไม่มีไฟล์เพลง CUSTOM_MUSIC_URL)
+    function startMusicBoxFallback() {
+      if (musicBoxTimer) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const melody = [
+        523.25, 659.25, 783.99, 659.25,
+        440.00, 523.25, 659.25, 523.25,
+        349.23, 440.00, 523.25, 440.00,
+        392.00, 493.88, 587.33, 493.88
+      ];
+      let step = 0;
+
+      const playNote = () => {
+        if (!isMusicEnabled) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(melody[step % melody.length], now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.65);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.68);
+        step += 1;
+      };
+
+      playNote();
+      musicBoxTimer = setInterval(playNote, 520);
+    }
+
+    function stopMusicBoxFallback() {
+      if (musicBoxTimer) {
+        clearInterval(musicBoxTimer);
+        musicBoxTimer = null;
+      }
+    }
+
+    function attemptPlayMusic() {
+      if (!isMusicEnabled) return;
+      if (CUSTOM_MUSIC_URL && CUSTOM_MUSIC_URL.trim() !== '' && !bgMusicPlayer.error) {
+        if (
+          bgMusicPlayer.readyState >= 1 &&
+          MUSIC_LOOP_START > 0 &&
+          MUSIC_LOOP_START < bgMusicPlayer.duration &&
+          (bgMusicPlayer.currentTime < MUSIC_LOOP_START ||
+            (MUSIC_LOOP_END !== null && bgMusicPlayer.currentTime >= MUSIC_LOOP_END))
+        ) {
+          bgMusicPlayer.currentTime = MUSIC_LOOP_START;
+        }
+        bgMusicPlayer.play().catch(() => {});
+      } else {
+        startMusicBoxFallback();
+      }
+    }
+
+    function setMusicState(shouldPlay) {
+      isMusicEnabled = shouldPlay;
+      if (shouldPlay) {
+        musicToggleBtn.textContent = '🎵 เพลง';
+        musicToggleBtn.classList.add('playing');
+        attemptPlayMusic();
+      } else {
+        musicToggleBtn.textContent = '🔇 เพลง';
+        musicToggleBtn.classList.remove('playing');
+        bgMusicPlayer.pause();
+        stopMusicBoxFallback();
+      }
+    }
+
+    musicToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMusicState(!isMusicEnabled);
+    });
+
+    // ปลดล็อกเสียงอัตโนมัติทันทีที่มีการแตะหรือกดแป้นพิมพ์ครั้งแรก (ตามนโยบายเบราว์เซอร์)
+    function unlockAudioOnFirstGesture() {
+      if (!isMusicEnabled) return;
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      attemptPlayMusic();
+    }
+    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true });
+    window.addEventListener('touchstart', unlockAudioOnFirstGesture, { once: true, passive: true });
+    window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true });
+
+    function updateSecretModalUI() {
+      const vEl = document.getElementById('viewCountDisplay');
+      const aEl = document.getElementById('acceptCountDisplay');
+      if (vEl) vEl.textContent = String(totalViews);
+      if (aEl) aEl.textContent = String(totalAccepts);
+    }
+
+    // =========================================================================
+    // 5. ระบบจัดการหน้า & ปุ่ม "ขอคิดก่อน" หนี + ข้อความลอยหลบปุ่มให้โอกาส
+    // =========================================================================
+    let currentPage = 0;
+    let isAccepted = false;
+    let thinkCount = 0;
+    let acceptScale = 1;
+
+    const secretTrigger = document.getElementById('secretTrigger');
+    const secretModal = document.getElementById('secretModal');
+    const closeSecretBtn = document.getElementById('closeSecretBtn');
+    const ignoreMyViewBtn = document.getElementById('ignoreMyViewBtn');
+
+    const pillLabel = document.getElementById('pillLabel');
+    const pageCounter = document.getElementById('pageCounter');
+    const moodTag = document.getElementById('moodTag');
+    const pageContent = document.getElementById('pageContent');
+    const storyTitle = document.getElementById('storyTitle');
+    const storyBox = document.getElementById('storyBox');
+    const storyText = document.getElementById('storyText');
+    const dotsBar = document.getElementById('dotsBar');
+
+    const standardNav = document.getElementById('standardNav');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const finalNav = document.getElementById('finalNav');
+    const finalDecisionRow = document.getElementById('finalDecisionRow');
+    const finalPrevBtn = document.getElementById('finalPrevBtn');
+    const acceptBtn = document.getElementById('acceptBtn');
+    const thinkBtn = document.getElementById('thinkBtn');
+
+    const acceptedNav = document.getElementById('acceptedNav');
+    const rereadBtn = document.getElementById('rereadBtn');
+    const swipeHint = document.getElementById('swipeHint');
+    const ambientLayer = document.getElementById('ambientLayer');
+
+    const thinkResponses = [
+      'คิดนานจังเลย นะๆ ให้โอกาสเค้าอีกสักครั้งนะ',
+      'กดปุ่มนี้ไม่ได้หรอกนะ ต้องกดปุ่มชมพูเท่านั้น',
+      'เค้าสัญญาว่าจะไม่ทำให้ไออ้วนเสียใจอีกแล้วจริงๆ',
+      'กดปุ่มสีชมพูตรงนี้หน่อยนะ คนใจดีของเค้า',
+      'ปุ่มนี้หนีเก่งนะ ยอมกดให้โอกาสเถอะน้าาา'
+    ];
+
+    function clearFloatingNudges() {
+      document.querySelectorAll('.floating-nudge-bubble').forEach((el) => el.remove());
+    }
+
+    // สร้างกล่องข้อความลอยขึ้นมาในจุดที่หลบปุ่ม "♥ ให้โอกาสเค้านะ" ไม่ให้บังกัน
+    function spawnFloatingNudge(message, avoidRect1, avoidRect2) {
+      const existing = document.querySelectorAll('.floating-nudge-bubble');
+      if (existing.length >= 3) {
+        existing[0].remove();
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'floating-nudge-bubble';
+      bubble.textContent = message;
+      document.body.appendChild(bubble);
+
+      const bRect = bubble.getBoundingClientRect();
+      const bW = bRect.width || 220;
+      const bH = bRect.height || 46;
+      const pad = 14;
+
+      const maxX = Math.max(pad, window.innerWidth - bW - pad);
+      const maxY = Math.max(pad, window.innerHeight - bH - pad);
+
+      let chosenX = pad + Math.random() * (maxX - pad);
+      let chosenY = pad + 18 + Math.random() * Math.max(20, (window.innerHeight * 0.35) - bH);
+
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const rx = pad + Math.random() * (maxX - pad);
+        const ry = pad + Math.random() * (maxY - pad);
+
+        const hitsAccept =
+          avoidRect1 &&
+          rx < avoidRect1.right + 16 &&
+          rx + bW > avoidRect1.left - 16 &&
+          ry < avoidRect1.bottom + 16 &&
+          ry + bH > avoidRect1.top - 16;
+
+        const hitsThink =
+          avoidRect2 &&
+          rx < avoidRect2.right + 12 &&
+          rx + bW > avoidRect2.left - 12 &&
+          ry < avoidRect2.bottom + 12 &&
+          ry + bH > avoidRect2.top - 12;
+
+        if (!hitsAccept && !hitsThink) {
+          chosenX = rx;
+          chosenY = ry;
+          break;
+        }
+      }
+
+      bubble.style.left = `${Math.round(chosenX)}px`;
+      bubble.style.top = `${Math.round(chosenY)}px`;
+
+      setTimeout(() => {
+        bubble.remove();
+      }, 2400);
+    }
+
+    // รีเซ็ตปุ่ม "ขอคิดก่อน" กลับเข้าแถวข้างปุ่ม "♥ ให้โอกาสเค้านะ"
+    function resetThinkBtnPosition() {
+      thinkBtn.classList.remove('escaping');
+      thinkBtn.style.left = '';
+      thinkBtn.style.top = '';
+      thinkBtn.style.transform = '';
+      if (finalDecisionRow && thinkBtn.parentElement !== finalDecisionRow) {
+        finalDecisionRow.appendChild(thinkBtn);
+      }
+    }
+
+    // สุ่มตำแหน่งให้ปุ่ม "ขอคิดก่อน" กระโดดหนีทั่วหน้าจอ + ข้อความลอยหนี + ขยายปุ่มให้โอกาส
+    let lastEscapeTime = 0;
+    function evadeThinkButton(e) {
+      if (isAccepted || currentPage !== storyPages.length - 1) return;
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      const now = Date.now();
+      if (now - lastEscapeTime < 130) return;
+      lastEscapeTime = now;
+
+      const msg = thinkResponses[thinkCount % thinkResponses.length];
+      thinkCount += 1;
+
+      acceptScale += 0.14;
+      acceptBtn.style.transform = `scale(${acceptScale})`;
+
+      const currentRect = thinkBtn.getBoundingClientRect();
+      const btnWidth = currentRect.width || 108;
+      const btnHeight = currentRect.height || 44;
+
+      if (thinkBtn.parentElement !== document.body) {
+        document.body.appendChild(thinkBtn);
+        thinkBtn.classList.add('escaping');
+        thinkBtn.style.left = `${Math.round(currentRect.left)}px`;
+        thinkBtn.style.top = `${Math.round(currentRect.top)}px`;
+        void thinkBtn.offsetWidth;
+      } else {
+        thinkBtn.classList.add('escaping');
+      }
+
+      const margin = 16;
+      const maxX = Math.max(margin, window.innerWidth - btnWidth - margin);
+      const maxY = Math.max(margin, window.innerHeight - btnHeight - margin);
+      const acceptRect = acceptBtn.getBoundingClientRect();
+
+      let randomX = margin + Math.random() * (maxX - margin);
+      let randomY = margin + Math.random() * (maxY - margin);
+
+      for (let i = 0; i < 20; i++) {
+        const cx = margin + Math.random() * (maxX - margin);
+        const cy = margin + Math.random() * (maxY - margin);
+        const farFromOld = Math.hypot(cx - currentRect.left, cy - currentRect.top) > 95;
+        const farFromAccept =
+          cx + btnWidth < acceptRect.left - 14 ||
+          cx > acceptRect.right + 14 ||
+          cy + btnHeight < acceptRect.top - 14 ||
+          cy > acceptRect.bottom + 14;
+
+        if (farFromOld && farFromAccept) {
+          randomX = cx;
+          randomY = cy;
+          break;
+        }
+      }
+
+      thinkBtn.style.left = `${Math.round(randomX)}px`;
+      thinkBtn.style.top = `${Math.round(randomY)}px`;
+
+      const nextThinkRect = {
+        left: randomX,
+        top: randomY,
+        right: randomX + btnWidth,
+        bottom: randomY + btnHeight
+      };
+      spawnFloatingNudge(msg, acceptRect, nextThinkRect);
+    }
+
+    function renderDots() {
+      dotsBar.innerHTML = '';
+      storyPages.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot' + (!isAccepted && idx === currentPage ? ' active' : '');
+        dot.setAttribute('aria-label', `ไปที่หน้า ${idx + 1}`);
+        dot.addEventListener('click', () => {
+          isAccepted = false;
+          currentPage = idx;
+          renderPage();
+        });
+        dotsBar.appendChild(dot);
+      });
+    }
+
+    function renderPage() {
+      pageContent.style.animation = 'none';
+      void pageContent.offsetWidth;
+      pageContent.style.animation = '';
+
+      pillLabel.textContent = 'ถึงไออ้วนของเค้า ♥';
+
+      if (isAccepted) {
+        resetThinkBtnPosition();
+        clearFloatingNudges();
+        pageCounter.textContent = '♥ YAY';
+        moodTag.textContent = 'ดีใจที่สุดในโลก ♥';
+        drawKuromi(gridHappy);
+
+        storyTitle.textContent = 'ขอบคุณนะไออ้วนของเค้า ♥';
+        storyBox.classList.add('centered');
+        storyText.innerHTML = `เค้าจะรักษาสัญญาทุกข้อที่บอกไว้เลย<br>จะอวดเธอ จะใส่ใจ และดูแลไออ้วนของเค้าให้ดีที่สุด<br><br><span class="hl-pink">รักเธอมากๆ เลยนะ ♥</span>`;
+
+        standardNav.classList.add('hidden');
+        finalNav.classList.add('hidden');
+        acceptedNav.classList.remove('hidden');
+        swipeHint.textContent = 'กดปุ่มด้านบนหากอยากย้อนกลับไปอ่านข้อความอีกครั้ง';
+        renderDots();
+        return;
+      }
+
+      const data = storyPages[currentPage];
+      pageCounter.textContent = `${currentPage + 1}/${storyPages.length}`;
+      moodTag.textContent = data.mood;
+      drawKuromi(data.grid);
+
+      storyTitle.textContent = data.title;
+      storyBox.classList.toggle('centered', Boolean(data.centered));
+      storyText.innerHTML = data.html;
+
+      acceptedNav.classList.add('hidden');
+      swipeHint.textContent = 'กดปุ่มหรือปัดซ้าย-ขวาเพื่ออ่านทีละหน้าได้เลยนะ';
+
+      if (data.isFinal) {
+        standardNav.classList.add('hidden');
+        finalNav.classList.remove('hidden');
+      } else {
+        resetThinkBtnPosition();
+        clearFloatingNudges();
+        finalNav.classList.add('hidden');
+        standardNav.classList.remove('hidden');
+        prevBtn.style.visibility = currentPage === 0 ? 'hidden' : 'visible';
+        nextBtn.textContent = currentPage === 0 ? 'เริ่มอ่านเลย ♥' : 'อ่านต่อ ♥';
+      }
+
+      renderDots();
+    }
+
+    function goNext() {
+      if (isAccepted) return;
+      if (currentPage < storyPages.length - 1) {
+        currentPage += 1;
+        renderPage();
+      }
+    }
+
+    function goPrev() {
+      if (isAccepted) {
+        isAccepted = false;
+        renderPage();
+        return;
+      }
+      if (currentPage > 0) {
+        currentPage -= 1;
+        renderPage();
+      }
+    }
+
+    nextBtn.addEventListener('click', goNext);
+    prevBtn.addEventListener('click', goPrev);
+    finalPrevBtn.addEventListener('click', goPrev);
+
+    thinkBtn.addEventListener('mouseenter', evadeThinkButton);
+    thinkBtn.addEventListener('touchstart', evadeThinkButton, { passive: false });
+    thinkBtn.addEventListener('click', evadeThinkButton);
+
+    function checkProximityToThinkBtn(clientX, clientY) {
+      if (isAccepted || currentPage !== storyPages.length - 1) return;
+      if (finalNav.classList.contains('hidden')) return;
+
+      const rect = thinkBtn.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const distance = Math.hypot(clientX - centerX, clientY - centerY);
+
+      if (distance < 58) {
+        evadeThinkButton();
+      }
+    }
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        checkProximityToThinkBtn(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    window.addEventListener('mousemove', (e) => {
+      checkProximityToThinkBtn(e.clientX, e.clientY);
+    }, { passive: true });
+
+    acceptBtn.addEventListener('click', () => {
+      isAccepted = true;
+      renderPage();
+      spawnBurstItems(26);
+      recordAcceptClick();
+    });
+
+    // ระบบเปิดหน้าต่างสถิติลับ: แตะ/คลิกที่ป้าย "ถึงไออ้วนของเค้า ♥" 5 ครั้งติดกัน
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+
+    secretTrigger.addEventListener('click', () => {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 1800);
+
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        updateSecretModalUI();
+        secretModal.classList.remove('hidden');
+      }
+    });
+
+    closeSecretBtn.addEventListener('click', () => {
+      secretModal.classList.add('hidden');
+    });
+
+    secretModal.addEventListener('click', (e) => {
+      if (e.target === secretModal) {
+        secretModal.classList.add('hidden');
+      }
+    });
+
+    ignoreMyViewBtn.addEventListener('click', async () => {
+      if (totalViews > 0) {
+        totalViews -= 1;
+        try {
+          localStorage.setItem(LOCAL_VIEW_STORAGE, String(totalViews));
+        } catch (e) {}
+        updateSecretModalUI();
+      }
+      try {
+        const res = await fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/${VIEW_KEY}/down`);
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.count === 'number') {
+            totalViews = Math.max(0, data.count);
+            updateSecretModalUI();
+          }
+        }
+      } catch (err) {}
+    });
+
+    rereadBtn.addEventListener('click', () => {
+      isAccepted = false;
+      currentPage = 0;
+      thinkCount = 0;
+      acceptScale = 1;
+      acceptBtn.style.transform = '';
+      resetThinkBtnPosition();
+      clearFloatingNudges();
+      renderPage();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goNext();
+      if (e.key === 'ArrowLeft') goPrev();
+    });
+
+    let touchStartX = 0;
+    const storyCard = document.getElementById('storyCard');
+    storyCard.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    storyCard.addEventListener('touchend', (e) => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diffX) > 48) {
+        if (diffX < 0) goNext();
+        else goPrev();
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // 6. เอฟเฟกต์หัวใจ & กะโหลกพิกเซลคุโรมิโทนพาสเทลลอยพื้นหลัง
+    // =========================================================================
+    const kuromiSymbols = [
+      { char: '♥', color: '#f48fb1' },
+      { char: '♡', color: '#a78bc7' },
+      { char: '☠', color: '#7d619e' },
+      { char: '✦', color: '#c7ace8' }
+    ];
+
+    function spawnSingleAmbient() {
+      const item = document.createElement('div');
+      item.className = 'floating-item';
+      const pick = kuromiSymbols[Math.floor(Math.random() * kuromiSymbols.length)];
+      item.textContent = pick.char;
+      item.style.color = pick.color;
+      item.style.left = `${Math.random() * 96}%`;
+      item.style.fontSize = `${14 + Math.random() * 14}px`;
+      const duration = 6 + Math.random() * 5;
+      item.style.animationDuration = `${duration}s`;
+      ambientLayer.appendChild(item);
+
+      setTimeout(() => item.remove(), duration * 1000);
+    }
+
+    function spawnBurstItems(count) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const item = document.createElement('div');
+          item.className = 'floating-item';
+          const pick = kuromiSymbols[i % kuromiSymbols.length];
+          item.textContent = pick.char;
+          item.style.color = pick.color;
+          item.style.left = `${5 + Math.random() * 90}%`;
+          item.style.fontSize = `${18 + Math.random() * 18}px`;
+          const duration = 2.6 + Math.random() * 1.8;
+          item.style.animationDuration = `${duration}s`;
+          ambientLayer.appendChild(item);
+
+          setTimeout(() => item.remove(), duration * 1000);
+        }, i * 65);
+      }
+    }
+
+    window.addEventListener('load', () => {
+      renderPage();
+      trackAndFetchStats();
+      attemptPlayMusic();
+      setInterval(spawnSingleAmbient, 850);
+    });
+  </script>
+</body>
+</html>
